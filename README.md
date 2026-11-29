@@ -6,7 +6,7 @@ A community continuation of the **JJrobots Camera Slider with tracking**. The or
 
 - `firmware/CameraSlider_v7_BLE/`: firmware for the DEVIA M0 board (SAMD21) with **HM-10 Bluetooth Low Energy** control. The original Wi-Fi control still works.
 - `app/`: a new **iOS and Android** control app (Expo / React Native, `react-native-ble-plx`).
-- `docs/hardware.md`: DEVIA board pin map, an archived schematic link, and mechanics.
+- `docs/hardware.md`: DEVIA board schematic (archived PDF), pin map, how to replace the board, and mechanics.
 - `original-firmware/`: the original JJrobots v1.10 code, unchanged, for reference.
 
 Original build guide: <https://www.instructables.com/MOTORIZED-CAMERA-SLIDER-With-TRACKING-SYSTEM-3D-Pr/>

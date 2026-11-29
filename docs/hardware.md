@@ -4,15 +4,40 @@ The DEVIA Robotics Control Board v1.0 was made by JJrobots for the Camera Slider
 
 ## Schematic and documentation
 
-JJrobots published a schematic PDF. The original link is dead, but the Internet Archive has copies:
-
-- DEVIA board schematic (PDF): <https://web.archive.org/web/20230723045033/https://jjrobots.com/wp-content/uploads/2019/09/DEVIA-board-SCHEMATIC.pdf>
-- DEVIA product page: <https://web.archive.org/web/20240314110539/https://jjrobots.com/product/devia-robotics-control-board-v1-0/>
+- **Schematic (PDF, in this repo):** [`docs/devia/DEVIA-board-SCHEMATIC.pdf`](devia/DEVIA-board-SCHEMATIC.pdf). Its title block reads "JJSM0_V4_R3, JJRobots Brain M0", dated 12/06/2019. It was downloaded from the Internet Archive copy of jjrobots.com: <https://web.archive.org/web/20230723045033/https://jjrobots.com/wp-content/uploads/2019/09/DEVIA-board-SCHEMATIC.pdf>. JJrobots never stated a license for it; it is included here only to keep the documentation of this discontinued board available.
+- DEVIA product page (archived): <https://web.archive.org/web/20240314110539/https://jjrobots.com/product/devia-robotics-control-board-v1-0/>
 - Camera Slider build guide (Instructables): <https://www.instructables.com/MOTORIZED-CAMERA-SLIDER-With-TRACKING-SYSTEM-3D-Pr/>
 
-No PCB layout or Gerber files for the DEVIA board were found on GitHub. The schematic is not included in this repository because its license was never stated. Use the archived link above.
+No PCB layout or Gerber files for the DEVIA board were found on GitHub or in the archive.
 
-For a replacement built from off-the-shelf parts (a SAMD21 board, RAMPS 1.6, A4988 drivers and an ESP8266), see [marcplouhinec/diy-robotic-arm](https://github.com/marcplouhinec/diy-robotic-arm). It targets the PyBot arm, but it replaces the same DEVIA board, and it includes its own schematic and Gerber files (no license stated, so check with the author before reusing them).
+### What the schematic shows
+
+- **Power:** VIN from the 2.1 mm jack goes to a 7805 (5 V) and then an AMS1117 (3.3 V). The stepper drivers take VIN for the motors and 3.3 V for logic.
+- **Steppers:** SMOTOR1 is STEP D5 / DIR D6, SMOTOR2 is STEP D7 / DIR D8, SMOTOR3 is STEP D9 / DIR D10. All three share ENABLE D11 and the microstep line A4. Servo 3 and 4 (header J15) share D9/D10 with motor 3.
+- **Servo header J6** (D3, D4) has **5 V** and GND, which is where the HM-10 connects in this project.
+- **SERIAL header J7:** RXD/TXD (PB23/PB22, the Arduino Zero `Serial` on SERCOM5) with +3.3 V and GND. A 3.3 V tolerant BLE module could also go here with only a one-line firmware change (use `Serial` instead of `BLESerial`).
+- **Wi-Fi:** ESP-12 on D0/D1 (`Serial1`).
+- **Other parts:** ICM-20600 IMU on I2C (used by the B-robot, not the slider), D12 drives a MOSFET on the aux output J16 (VIN switched), sensor header J17 (A3, D13), LEDs on A1 (green) and A2 (red), a user button on PB03, and native USB.
+
+## Replacing the DEVIA board
+
+[marcplouhinec/diy-robotic-arm](https://github.com/marcplouhinec/diy-robotic-arm) has a small carrier PCB (EasyEDA, schematic, PCB PDF and Gerbers) that replaces the DEVIA board with off-the-shelf modules:
+
+| DEVIA | Replacement on that PCB |
+|---|---|
+| ATSAMD21G18 | OCROBOT ALPHA D21G18A (Arduino Zero compatible SAMD21 board) |
+| Driver sockets | RAMPS 1.4/1.6 with A4988 or TMC2208 drivers |
+| ESP-12 | WEMOS D1 mini (ESP8266) on D0/D1 |
+| 7805 + 1117 | 12 V to 5 V/3.3 V step-down module |
+
+Its wiring uses the **same Arduino pins as DEVIA**: X STEP/DIR D5/D6, Y STEP/DIR D7/D8, Z D9/D10, ENABLE D11, servos on D3/D4 with 5 V, LEDs on A1/A2, ESP on D0/D1. With an Arduino Zero pin mapping, this firmware should run on it unchanged, including the HM-10 on the servo header. This has not been tested.
+
+Differences to watch:
+
+- **Microstepping:** A4 is not wired. Set 1/16 with the RAMPS jumpers under each driver.
+- **Wi-Fi is optional:** the D1 mini needs ESP8266 AT firmware to act like the DEVIA's ESP-12. Without it, the slider still works over Bluetooth, but the Wi-Fi setup in `setup()` waits for its timeouts (about 30 s) at every power-on.
+- **Licensing and sourcing:** the repository states no license, so ask the author before you order or share its Gerbers. The OCROBOT board may be hard to find outside China; any SAMD21 board that uses the Arduino Zero pin mapping (same PAxx pins behind D5 to D8) can work.
+- The RAMPS board is built for an Arduino Mega. Only its driver sockets and connectors are used; its "5 V" logic rail is fed with 3.3 V on that PCB.
 
 ## What the board is
 

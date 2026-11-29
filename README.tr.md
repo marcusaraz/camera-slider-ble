@@ -9,7 +9,7 @@ JJrobots Camera Slider (DEVIA M0 kartı) için Bluetooth (BLE) kontrolü:
 | `firmware/CameraSlider_v7_BLE/` | Güncellenmiş Arduino kodu (v1.20-BLE) |
 | `app/` | iOS + Android uygulaması (Expo / React Native, `react-native-ble-plx`) |
 | `original-firmware/` | JJrobots'un orijinal v1.10 kodu (dokunulmadı, karşılaştırma için) |
-| `docs/hardware.md` | DEVIA kartı: pin haritası, arşivlenmiş şema bağlantısı, mekanik notlar |
+| `docs/hardware.md` | DEVIA kartı: şema (arşivden PDF), pin haritası, kartın yerine ne kullanılabilir, mekanik notlar |
 
 Wi-Fi kontrolü de çalışmaya devam eder: firmware her iki kanaldan da aynı komutları dinler.
 
