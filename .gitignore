@@ -2,3 +2,7 @@
 node_modules/
 # JJrobots 3D part, license not stated (get it from their Thingiverse page)
 original-firmware/SMALL_GEAR.stl
+
+# Native build output of the local Expo module
+app/modules/*/android/build/
+app/modules/*/ios/build/
