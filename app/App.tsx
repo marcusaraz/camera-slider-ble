@@ -35,10 +35,10 @@ const PARAMS_KEY = 'slider.params';
 const SPEED_SEND_INTERVAL_MS = 150;
 
 const STATE_LABEL: Record<SliderState, string> = {
-  stopped: 'Durdu',
-  moving: 'Hareket ediyor',
-  stopping: 'Duruyor…',
-  countdown: 'Geri sayım',
+  stopped: 'Stopped',
+  moving: 'Moving',
+  stopping: 'Stopping…',
+  countdown: 'Countdown',
 };
 
 export default function App() {
@@ -104,31 +104,31 @@ function Main() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.header}>
-        <Text style={styles.title}>Kamera Slider</Text>
+        <Text style={styles.title}>Camera Slider</Text>
         <ConnectionPill connection={slider.connection} name={slider.deviceName} />
       </View>
 
       {slider.error && (
         <Pressable onPress={slider.clearError} style={styles.errorBox}>
           <Text style={styles.errorText}>{slider.error}</Text>
-          <Text style={styles.errorHint}>Kapatmak için dokunun</Text>
+          <Text style={styles.errorHint}>Tap to dismiss</Text>
         </Pressable>
       )}
 
       {!connected ? (
-        <Card title="Bağlantı">
+        <Card title="Connection">
           {slider.bleState !== State.PoweredOn && slider.bleState !== State.Unknown && (
-            <Text style={styles.muted}>Telefonun Bluetooth'u kapalı veya izin verilmemiş.</Text>
+            <Text style={styles.muted}>Bluetooth is off or permission was not granted.</Text>
           )}
           <Button
-            label={slider.scanning ? 'Taranıyor…' : 'Slider ara'}
+            label={slider.scanning ? 'Scanning…' : 'Find slider'}
             onPress={slider.scanning ? slider.stopScan : slider.startScan}
             disabled={slider.connection === 'connecting'}
           />
           {slider.connection === 'connecting' && (
             <View style={styles.row}>
               <ActivityIndicator color={colors.accent} />
-              <Text style={styles.muted}>  Bağlanıyor…</Text>
+              <Text style={styles.muted}>  Connecting…</Text>
             </View>
           )}
           {slider.devices.map((d) => (
@@ -142,26 +142,26 @@ function Main() {
           ))}
           {!slider.scanning && slider.devices.length === 0 && (
             <Text style={styles.muted}>
-              Slider'ı açın ve "Slider ara"ya dokunun. HM-10 modülü genelde "HMSoft", "BT05" veya "MLT-BT05" adıyla
-              görünür.
+              Turn on the slider and tap "Find slider". HM-10 modules usually show up as "HMSoft", "BT05" or
+              "MLT-BT05".
             </Text>
           )}
         </Card>
       ) : (
-        <Card title="Durum">
+        <Card title="Status">
           <View style={styles.rowBetween}>
             <Text style={[styles.stateText, { color: stateColor(state) }]}>
-              {slider.statusStale ? 'Veri bekleniyor…' : STATE_LABEL[state]}
+              {slider.statusStale ? 'Waiting for data…' : STATE_LABEL[state]}
             </Text>
             <Pressable onPress={slider.disconnect}>
-              <Text style={styles.link}>Bağlantıyı kes</Text>
+              <Text style={styles.link}>Disconnect</Text>
             </Pressable>
           </View>
           {state === 'countdown' && <Text style={styles.countdown}>{st?.countdown ?? 0}</Text>}
           <View style={styles.statsRow}>
-            <Stat label="Konum" value={st ? `${st.positionMm} mm` : '-'} />
-            <Stat label="Kamera açısı" value={st ? `${st.angleDeg.toFixed(1)}°` : '-'} />
-            <Stat label="Ray" value={st ? `${st.railLength} mm` : '-'} />
+            <Stat label="Position" value={st ? `${st.positionMm} mm` : '-'} />
+            <Stat label="Camera angle" value={st ? `${st.angleDeg.toFixed(1)}°` : '-'} />
+            <Stat label="Rail" value={st ? `${st.railLength} mm` : '-'} />
           </View>
           <View style={styles.progressTrack}>
             <View
@@ -173,13 +173,13 @@ function Main() {
           </View>
           {slider.statusStale && (
             <Text style={styles.small}>
-              Slider durum göndermiyor. Firmware v1.20-BLE yüklü mü ve HM-10 TX → D3 bağlı mı kontrol edin.
+              The slider isn't sending status. Check that firmware v1.20-BLE is installed and HM-10 TX is wired to D3.
             </Text>
           )}
         </Card>
       )}
 
-      <Card title="Görünüm (üstten)">
+      <Card title="Top view">
         <RailView
           railLength={params.railLength}
           positionMm={st?.positionMm ?? 0}
@@ -190,20 +190,20 @@ function Main() {
         />
       </Card>
 
-      <Card title="Ayarlar">
+      <Card title="Settings">
         <NumberField
-          label="Ray uzunluğu (hareket mesafesi)"
+          label="Rail length (travel)"
           unit="mm"
           value={params.railLength}
           min={RAIL_MIN_MM}
           max={RAIL_MAX_MM}
           onChange={(v) => update({ railLength: v })}
-          hint={`En fazla ${RAIL_MAX_MM} mm. Araba bu mesafe içinde gidip gelir.`}
+          hint={`Up to ${RAIL_MAX_MM} mm. The carriage moves back and forth over this distance.`}
         />
         <View style={[styles.rowBetween, { marginTop: 6 }]}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.label}>Nesne takibi</Text>
-            <Text style={styles.small}>Kamera hareket ederken nesneye dönük kalır.</Text>
+            <Text style={styles.label}>Object tracking</Text>
+            <Text style={styles.small}>The camera keeps pointing at the object while moving.</Text>
           </View>
           <Switch
             value={params.tracking}
@@ -214,35 +214,35 @@ function Main() {
         {params.tracking && (
           <>
             <NumberField
-              label="Nesnenin raya uzaklığı"
+              label="Object distance from rail"
               unit="mm"
               value={params.objectDistance}
               min={1}
               max={100000}
               onChange={(v) => update({ objectDistance: v })}
-              hint="Nesneden raya dik çizilen çizginin uzunluğu."
+              hint="Perpendicular distance from the object to the rail."
             />
             <NumberField
-              label="Nesnenin ray üzerindeki konumu"
+              label="Object position along rail"
               unit="mm"
               value={params.objectPosition}
               min={-100000}
               max={100000}
               onChange={(v) => update({ objectPosition: v })}
-              hint="Başlangıç noktasından (motor ucu) ölçülür."
+              hint="Measured from the start point (motor end)."
             />
           </>
         )}
         {!isStopped && connected && (
-          <Text style={styles.small}>Ayar değişiklikleri bir sonraki başlatmada uygulanır.</Text>
+          <Text style={styles.small}>Changes apply the next time you start.</Text>
         )}
       </Card>
 
-      <Card title="Hız">
+      <Card title="Speed">
         <View style={styles.rowBetween}>
           <Text style={styles.speedValue}>{params.speed}</Text>
           <Text style={styles.muted}>
-            ≈ {mmPerSec < 1 ? mmPerSec.toFixed(2) : mmPerSec.toFixed(1)} mm/sn · tur {formatDuration(travelTime)}
+            ≈ {mmPerSec < 1 ? mmPerSec.toFixed(2) : mmPerSec.toFixed(1)} mm/s · one pass {formatDuration(travelTime)}
           </Text>
         </View>
         <Slider
@@ -256,27 +256,27 @@ function Main() {
           thumbTintColor={colors.accent}
         />
         <Text style={styles.small}>
-          Düşük değerler time-lapse için çok yavaştır. Hareket sırasında hız anında değişir.
+          Low values are very slow, for time-lapse. Speed changes apply instantly while moving.
         </Text>
       </Card>
 
-      <Card title="Kontrol">
+      <Card title="Control">
         <Text style={styles.small}>
-          Baştan başlatmadan önce arabayı motor ucuna getirin
-          {params.tracking ? ' ve kamerayı nesneye çevirin' : ''}.
+          Before starting from the beginning, move the carriage to the motor end
+          {params.tracking ? ' and point the camera at the object' : ''}.
         </Text>
         <View style={styles.buttonGrid}>
-          <Button label="Başlat" onPress={() => send(Command.Start)} disabled={!canStart} primary />
-          <Button label="Devam et" onPress={() => send(Command.Continue)} disabled={!canStart} />
+          <Button label="Start" onPress={() => send(Command.Start)} disabled={!canStart} primary />
+          <Button label="Continue" onPress={() => send(Command.Continue)} disabled={!canStart} />
         </View>
         <View style={styles.buttonGrid}>
           <Button
-            label={`Gecikmeli başlat (${DELAYED_START_SECONDS} sn)`}
+            label={`Delayed start (${DELAYED_START_SECONDS} s)`}
             onPress={() => send(Command.DelayedStart)}
             disabled={!canStart}
           />
           <Button
-            label="Gecikmeli devam"
+            label="Delayed continue"
             onPress={() => send(Command.DelayedContinue)}
             disabled={!canStart}
           />
@@ -286,7 +286,7 @@ function Main() {
           disabled={!connected}
           style={({ pressed }) => [styles.stopButton, !connected && styles.disabled, pressed && { opacity: 0.8 }]}
         >
-          <Text style={styles.stopText}>DURDUR</Text>
+          <Text style={styles.stopText}>STOP</Text>
         </Pressable>
       </Card>
     </ScrollView>
@@ -308,7 +308,7 @@ function stateColor(s: SliderState): string {
 
 function ConnectionPill({ connection, name }: { connection: string; name: string | null }) {
   const color = connection === 'connected' ? colors.ok : connection === 'connecting' ? colors.warn : colors.muted;
-  const label = connection === 'connected' ? name ?? 'Bağlı' : connection === 'connecting' ? 'Bağlanıyor' : 'Bağlı değil';
+  const label = connection === 'connected' ? name ?? 'Connected' : connection === 'connecting' ? 'Connecting' : 'Not connected';
   return (
     <View style={[styles.pill, { borderColor: color }]}>
       <View style={[styles.dot, { backgroundColor: color }]} />

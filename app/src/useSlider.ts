@@ -79,11 +79,11 @@ export function useSlider() {
   const startScan = useCallback(async () => {
     setError(null);
     if (!(await requestAndroidPermissions())) {
-      setError('Bluetooth izni verilmedi. Telefon ayarlarından izin verin.');
+      setError('Bluetooth permission denied. Allow it in your phone settings.');
       return;
     }
     if ((await getManager().state()) !== State.PoweredOn) {
-      setError('Bluetooth kapalı. Lütfen açın.');
+      setError('Bluetooth is off. Turn it on to continue.');
       return;
     }
     setDevices([]);
@@ -91,7 +91,7 @@ export function useSlider() {
     try {
       await getManager().startDeviceScan(null, { allowDuplicates: false }, (err, dev) => {
         if (err) {
-          setError(`Tarama hatası: ${err.message}`);
+          setError(`Scan error: ${err.message}`);
           setScanning(false);
           return;
         }
@@ -101,7 +101,7 @@ export function useSlider() {
         if (!name && !likelySlider) return;
         setDevices((prev) => {
           const next = prev.filter((d) => d.id !== dev.id);
-          next.push({ id: dev.id, name: name ?? 'İsimsiz', rssi: dev.rssi, likelySlider });
+          next.push({ id: dev.id, name: name ?? 'Unnamed', rssi: dev.rssi, likelySlider });
           return next.sort(
             (a, b) => Number(b.likelySlider) - Number(a.likelySlider) || (b.rssi ?? -999) - (a.rssi ?? -999),
           );
@@ -112,7 +112,7 @@ export function useSlider() {
         }
       });
     } catch (e) {
-      setError(`Tarama başlatılamadı: ${(e as Error).message}`);
+      setError(`Couldn't start scanning: ${(e as Error).message}`);
       setScanning(false);
       return;
     }
@@ -150,7 +150,7 @@ export function useSlider() {
         const ch = chars.find((c) => c.uuid.toLowerCase() === HM10_CHARACTERISTIC);
         if (!ch) {
           await m.cancelDeviceConnection(id).catch(() => {});
-          throw new Error('Bu cihazda HM-10 servisi (FFE0/FFE1) yok. Doğru modülü seçtiğinizden emin olun.');
+          throw new Error("This device has no HM-10 service (FFE0/FFE1). Make sure you picked the right module.");
         }
         writeWithResponse.current = !ch.isWritableWithoutResponse;
         deviceRef.current = dev;
@@ -168,7 +168,7 @@ export function useSlider() {
             setStatus(null);
             setStatusStale(true);
             if (!userDisconnect.current) {
-              setError('Bağlantı koptu. Yeniden bağlanmak için tarayın.');
+              setError('Connection lost. Scan again to reconnect.');
             }
           }),
         );
@@ -179,7 +179,7 @@ export function useSlider() {
       } catch (e) {
         deviceRef.current = null;
         setConnection('disconnected');
-        setError(`Bağlanamadı: ${(e as Error).message}`);
+        setError(`Couldn't connect: ${(e as Error).message}`);
       } finally {
         connecting.current = false;
       }
@@ -197,7 +197,7 @@ export function useSlider() {
   const send = useCallback(async (bytes: Uint8Array): Promise<boolean> => {
     const dev = deviceRef.current;
     if (!dev) {
-      setError('Slider bağlı değil.');
+      setError('The slider is not connected.');
       return false;
     }
     const b64 = toBase64(bytes);
@@ -209,7 +209,7 @@ export function useSlider() {
       }
       return true;
     } catch (e) {
-      setError(`Komut gönderilemedi: ${(e as Error).message}`);
+      setError(`Couldn't send the command: ${(e as Error).message}`);
       return false;
     }
   }, []);

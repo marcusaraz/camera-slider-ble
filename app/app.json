@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Kamera Slider",
+    "name": "Camera Slider",
     "slug": "camera-slider-ble",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -30,7 +30,7 @@
           "isBackgroundEnabled": false,
           "modes": [],
           "neverForLocation": true,
-          "bluetoothAlwaysPermission": "Kamera slider'ına Bluetooth ile bağlanmak için gerekli."
+          "bluetoothAlwaysPermission": "Bluetooth is used to connect to your camera slider."
         }
       ]
     ]

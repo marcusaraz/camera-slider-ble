@@ -109,9 +109,9 @@ export function formatDuration(seconds: number): string {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const r = s % 60;
-  if (h > 0) return `${h} sa ${m} dk`;
-  if (m > 0) return `${m} dk ${r} sn`;
-  return `${r} sn`;
+  if (h > 0) return `${h} h ${m} min`;
+  if (m > 0) return `${m} min ${r} s`;
+  return `${r} s`;
 }
 
 // Base64 helpers (react-native-ble-plx sends/receives base64 strings)

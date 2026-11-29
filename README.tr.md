@@ -38,20 +38,20 @@ Orijinale göre değişenler:
 - **Durum bilgisi:** slider BLE üzerinden `S,<durum>,<konum mm>,<açı 0.1°>,<geri sayım sn>,<ray mm>` satırı gönderir. Hareket sırasında 5 Hz, dururken 1 Hz.
 - **600 mm sınırı:** `ROBOT_MAX_X 600`. Uygulamadan gelen ray uzunluğu 10–600 mm arasına kırpılır. Varsayılan `SliderSize` 600 yapıldı.
 - **Pan redüksiyonu 80/16 = 5:1:** `Y_AXIS_STEPS_PER_UNIT` 32 → **44.44** adım/derece. Eski değer kamerayı olması gerekenden %28 az döndürüyordu.
-- **Gecikmeli başlatma artık kodu bloklamıyor:** orijinaldeki 16 saniyelik `delay()` döngüsü kaldırıldı. Geri sayım sırasında **DURDUR** çalışır ve geri sayımı iptal eder.
-- **Hız değiştirme (J5CS) durumu değiştirmiyor:** orijinalde slider dururken hız değiştirilirse sonraki "Başlat" komutu reddediliyordu.
-- **Reddedilen komutlar** (örneğin hareket halindeyken "Başlat") artık durumu bozmuyor.
+- **Gecikmeli başlatma artık kodu bloklamıyor:** orijinaldeki 16 saniyelik `delay()` döngüsü kaldırıldı. Geri sayım sırasında **STOP** çalışır ve geri sayımı iptal eder.
+- **Hız değiştirme (J5CS) durumu değiştirmiyor:** orijinalde slider dururken hız değiştirilirse sonraki "Start" komutu reddediliyordu.
+- **Reddedilen komutlar** (örneğin hareket halindeyken "Start") artık durumu bozmuyor.
 - Küçük hatalar: `ESPsendCommand` artık bir değer döndürüyor, `setMotorM1Speed` içinde TC3 yerine TC5 senkronu bekleniyor.
 
 ### Kalibrasyon (önemli)
 
 `X_AXIS_STEPS_PER_UNIT = 43.5` orijinal JJrobots değeridir. 600 mm'lik rayınızda doğruluğunu ölçün:
 
-1. Uygulamada ray uzunluğunu **100 mm** yapın, takibi kapatın, arabayı motor ucuna koyup **Başlat**'a basın.
+1. Uygulamada ray uzunluğunu **100 mm** yapın, takibi kapatın, arabayı motor ucuna koyup **Start**'a basın.
 2. Arabanın gerçekte gittiği mesafeyi ölçün (ör. 92 mm).
 3. Yeni değer = `43.5 × 100 / ölçülen`. `Configuration.h` ve `app/src/protocol.ts` (`X_STEPS_PER_MM`) dosyalarında güncelleyin.
 
-Limit switch olmadığı için **Başlat (baştan)** komutu arabanın o anda motor ucunda (0 noktasında) olduğunu varsayar.
+Limit switch olmadığı için **Start** (baştan başlat) komutu arabanın o anda motor ucunda (0 noktasında) olduğunu varsayar.
 
 ## 3. Mobil uygulama
 
@@ -84,14 +84,14 @@ npx eas-cli@latest build --profile development --platform all
 
 ### Kullanım
 
-1. Slider'ı açın. Uygulamada **Slider ara** → HM-10'u (genelde `HMSoft`, `BT05`, `MLT-BT05`) seçin. Son bağlanılan cihaza bir sonraki açılışta otomatik bağlanılır.
-2. **Ray uzunluğu**: arabanın gidip geleceği mesafe (≤ 600 mm).
-3. **Nesne takibi** açıksa:
-   - *Nesnenin raya uzaklığı*: nesneden raya dik çizginin uzunluğu.
-   - *Nesnenin ray üzerindeki konumu*: başlangıç noktasından (motor ucu) bu dik çizginin raya değdiği noktaya olan mesafe.
+1. Slider'ı açın. Uygulamanın arayüzü İngilizcedir. Uygulamada **Find slider** → HM-10'u (genelde `HMSoft`, `BT05`, `MLT-BT05`) seçin. Son bağlanılan cihaza bir sonraki açılışta otomatik bağlanılır.
+2. **Rail length** (ray uzunluğu): arabanın gidip geleceği mesafe (≤ 600 mm).
+3. **Object tracking** (nesne takibi) açıksa:
+   - *Object distance from rail*: nesneden raya dik çizginin uzunluğu.
+   - *Object position along rail*: başlangıç noktasından (motor ucu) bu dik çizginin raya değdiği noktaya olan mesafe.
    - Başlatmadan önce kamerayı nesneye çevirin.
-4. **Hız** 0–100 arasıdır (üstel ölçek, ≈ 0.02–57 mm/sn). Hareket sırasında anında değişir.
-5. **Başlat** = baştan, **Devam et** = bulunduğu yerden, **Gecikmeli** = 15 sn geri sayımla. **DURDUR** her zaman çalışır.
+4. **Speed** 0–100 arasıdır (üstel ölçek, ≈ 0.02–57 mm/sn). Hareket sırasında anında değişir.
+5. **Start** = baştan, **Continue** = bulunduğu yerden, **Delayed** = 15 sn geri sayımla. **STOP** her zaman çalışır.
 
 ## Protokol
 

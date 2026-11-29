@@ -59,7 +59,7 @@ export function RailView(p: Props) {
             <Line x1={ox} y1={railY} x2={ox} y2={oy} stroke={colors.border} strokeWidth={1} strokeDasharray="2 4" />
             <Circle cx={ox} cy={oy} r={9} fill={colors.warn} />
             <SvgText x={ox} y={oy + 24} fill={colors.text} fontSize={11} textAnchor="middle">
-              Nesne
+              Object
             </SvgText>
           </G>
         )}
