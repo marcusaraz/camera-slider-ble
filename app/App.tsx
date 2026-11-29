@@ -27,11 +27,14 @@ import {
   SliderState,
   speedToMmPerSec,
 } from './src/protocol';
-import { useSlider } from './src/useSlider';
+import { useBleSlider } from './src/useBleSlider';
+import { useWifiSlider, WIFI_PASSWORD } from './src/useWifiSlider';
+import { LinkMode } from './src/link';
 import { RailView } from './src/RailView';
 import { colors } from './src/theme';
 
 const PARAMS_KEY = 'slider.params';
+const MODE_KEY = 'slider.mode';
 const SPEED_SEND_INTERVAL_MS = 150;
 
 const STATE_LABEL: Record<SliderState, string> = {
@@ -53,7 +56,10 @@ export default function App() {
 }
 
 function Main() {
-  const slider = useSlider();
+  const [mode, setMode] = useState<LinkMode>('wifi');
+  const ble = useBleSlider(mode === 'bluetooth');
+  const wifi = useWifiSlider();
+  const slider = mode === 'wifi' ? wifi : ble;
   const [params, setParams] = useState<SliderParams>(DEFAULT_PARAMS);
   const loaded = useRef(false);
   const lastSpeedSent = useRef(0);
@@ -71,6 +77,31 @@ function Main() {
   useEffect(() => {
     if (loaded.current) AsyncStorage.setItem(PARAMS_KEY, JSON.stringify(params)).catch(() => {});
   }, [params]);
+  useEffect(() => {
+    AsyncStorage.getItem(MODE_KEY)
+      .then((m) => {
+        if (m === 'wifi' || m === 'bluetooth') setMode(m);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Only one link is active at a time
+  const { stopScan: bleStopScan, disconnect: bleDisconnect } = ble;
+  const { connect: wifiConnect, disconnect: wifiDisconnect } = wifi;
+  useEffect(() => {
+    if (mode === 'wifi') {
+      bleStopScan();
+      bleDisconnect();
+      wifiConnect();
+    } else {
+      wifiDisconnect();
+    }
+  }, [mode, bleStopScan, bleDisconnect, wifiConnect, wifiDisconnect]);
+
+  const changeMode = (m: LinkMode) => {
+    setMode(m);
+    AsyncStorage.setItem(MODE_KEY, m).catch(() => {});
+  };
 
   const connected = slider.connection === 'connected';
   const st = slider.status;
@@ -86,7 +117,8 @@ function Main() {
     const speed = Math.round(v);
     const next = { ...params, speed };
     setParams(next);
-    if (!connected || state !== 'moving') return;
+    // Without status (stale) the state is unknown: send anyway, the firmware ignores it when stopped
+    if (!connected || (!slider.statusStale && state !== 'moving')) return;
     const wait = SPEED_SEND_INTERVAL_MS - (Date.now() - lastSpeedSent.current);
     if (speedTimer.current) clearTimeout(speedTimer.current);
     const fire = () => {
@@ -99,7 +131,8 @@ function Main() {
 
   const mmPerSec = speedToMmPerSec(params.speed);
   const travelTime = params.railLength / mmPerSec;
-  const canStart = connected && isStopped;
+  // Without status the app can't know if the slider is stopped; the firmware rejects a start while moving
+  const canStart = connected && (isStopped || slider.statusStale);
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -115,14 +148,35 @@ function Main() {
         </Pressable>
       )}
 
-      {!connected ? (
+      <View style={styles.segment}>
+        {(['wifi', 'bluetooth'] as LinkMode[]).map((m) => (
+          <Pressable
+            key={m}
+            onPress={() => changeMode(m)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: mode === m }}
+            style={[styles.segmentItem, mode === m && styles.segmentItemActive]}
+          >
+            <Text style={[styles.segmentText, mode === m && styles.segmentTextActive]}>
+              {m === 'wifi' ? 'Wi-Fi' : 'Bluetooth'}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {!connected && mode === 'wifi' ? (
         <Card title="Connection">
-          {slider.bleState !== State.PoweredOn && slider.bleState !== State.Unknown && (
+          <Text style={styles.muted}>Opening the Wi-Fi link…</Text>
+          <Button label="Connect" onPress={wifi.connect} />
+        </Card>
+      ) : !connected ? (
+        <Card title="Connection">
+          {ble.bleState !== State.PoweredOn && ble.bleState !== State.Unknown && (
             <Text style={styles.muted}>Bluetooth is off or permission was not granted.</Text>
           )}
           <Button
-            label={slider.scanning ? 'Scanning…' : 'Find slider'}
-            onPress={slider.scanning ? slider.stopScan : slider.startScan}
+            label={ble.scanning ? 'Scanning…' : 'Find slider'}
+            onPress={ble.scanning ? ble.stopScan : ble.startScan}
             disabled={slider.connection === 'connecting'}
           />
           {slider.connection === 'connecting' && (
@@ -131,8 +185,8 @@ function Main() {
               <Text style={styles.muted}>  Connecting…</Text>
             </View>
           )}
-          {slider.devices.map((d) => (
-            <Pressable key={d.id} style={styles.deviceRow} onPress={() => slider.connect(d.id)}>
+          {ble.devices.map((d) => (
+            <Pressable key={d.id} style={styles.deviceRow} onPress={() => ble.connect(d.id)}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.deviceName}>{d.name}</Text>
                 <Text style={styles.small}>{d.likelySlider ? 'HM-10 UART (FFE0)' : d.id}</Text>
@@ -140,7 +194,7 @@ function Main() {
               <Text style={styles.small}>{d.rssi ?? ''} dBm</Text>
             </Pressable>
           ))}
-          {!slider.scanning && slider.devices.length === 0 && (
+          {!ble.scanning && ble.devices.length === 0 && (
             <Text style={styles.muted}>
               Turn on the slider and tap "Find slider". HM-10 modules usually show up as "HMSoft", "BT05" or
               "MLT-BT05".
@@ -153,9 +207,11 @@ function Main() {
             <Text style={[styles.stateText, { color: stateColor(state) }]}>
               {slider.statusStale ? 'Waiting for data…' : STATE_LABEL[state]}
             </Text>
-            <Pressable onPress={slider.disconnect}>
-              <Text style={styles.link}>Disconnect</Text>
-            </Pressable>
+            {mode === 'bluetooth' && (
+              <Pressable onPress={slider.disconnect}>
+                <Text style={styles.link}>Disconnect</Text>
+              </Pressable>
+            )}
           </View>
           {state === 'countdown' && <Text style={styles.countdown}>{st?.countdown ?? 0}</Text>}
           <View style={styles.statsRow}>
@@ -171,9 +227,16 @@ function Main() {
               ]}
             />
           </View>
-          {slider.statusStale && (
+          {slider.statusStale && mode === 'bluetooth' && (
             <Text style={styles.small}>
               The slider isn't sending status. Check that firmware v1.20-BLE is installed and HM-10 TX is wired to D3.
+            </Text>
+          )}
+          {slider.statusStale && mode === 'wifi' && (
+            <Text style={styles.small}>
+              No reply from the slider yet. In your phone's Wi-Fi settings, join the network named SLIDER followed by
+              two characters (password {WIFI_PASSWORD}), then come back. Commands are sent even while no status
+              arrives.
             </Text>
           )}
         </Card>
@@ -214,7 +277,7 @@ function Main() {
         {params.tracking && (
           <>
             <NumberField
-              label="Object distance from rail"
+              label="Object Distance"
               unit="mm"
               value={params.objectDistance}
               min={1}
@@ -223,7 +286,7 @@ function Main() {
               hint="Perpendicular distance from the object to the rail."
             />
             <NumberField
-              label="Object position along rail"
+              label="Object Position on Rail"
               unit="mm"
               value={params.objectPosition}
               min={-100000}
@@ -262,7 +325,7 @@ function Main() {
 
       <Card title="Control">
         <Text style={styles.small}>
-          Before starting from the beginning, move the carriage to the motor end
+          Before start, move the carriage to the motor end
           {params.tracking ? ' and point the camera at the object' : ''}.
         </Text>
         <View style={styles.buttonGrid}>
@@ -419,6 +482,18 @@ const styles = StyleSheet.create({
   small: { color: colors.muted, fontSize: 12 },
   label: { color: colors.text, fontSize: 15, fontWeight: '600' },
   link: { color: colors.accent, fontSize: 14 },
+  segment: {
+    flexDirection: 'row',
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 3,
+  },
+  segmentItem: { flex: 1, minHeight: 40, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  segmentItemActive: { backgroundColor: colors.border },
+  segmentText: { color: colors.muted, fontSize: 15, fontWeight: '600' },
+  segmentTextActive: { color: colors.text },
   errorBox: { backgroundColor: '#3A1D20', borderColor: colors.danger, borderWidth: 1, borderRadius: 12, padding: 12 },
   errorText: { color: '#FFD7D9', fontSize: 14 },
   errorHint: { color: '#C98B8F', fontSize: 11, marginTop: 4 },

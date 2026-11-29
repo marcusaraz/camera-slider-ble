@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["SliderUdpModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.sliderudp.SliderUdpModule"]
+  }
+}

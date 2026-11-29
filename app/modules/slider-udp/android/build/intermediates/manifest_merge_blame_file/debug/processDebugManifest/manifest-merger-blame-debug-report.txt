@@ -1,0 +1,16 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="expo.modules.sliderudp" >
+4
+5    <uses-sdk android:minSdkVersion="24" />
+5-->INJECTED
+5-->INJECTED
+6
+7    <uses-permission android:name="android.permission.INTERNET" />
+7-->/Volumes/SSD/BUSINESS/CLAUDE/Kamera Slider/app/modules/slider-udp/android/src/main/AndroidManifest.xml:2:3-65
+7-->/Volumes/SSD/BUSINESS/CLAUDE/Kamera Slider/app/modules/slider-udp/android/src/main/AndroidManifest.xml:2:20-62
+8    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+8-->/Volumes/SSD/BUSINESS/CLAUDE/Kamera Slider/app/modules/slider-udp/android/src/main/AndroidManifest.xml:3:3-77
+8-->/Volumes/SSD/BUSINESS/CLAUDE/Kamera Slider/app/modules/slider-udp/android/src/main/AndroidManifest.xml:3:20-74
+9
+10</manifest>

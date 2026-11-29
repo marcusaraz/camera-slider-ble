@@ -6,7 +6,7 @@
 // Board (arduino IDE): Arduino/Genuine Zero (Native USB Port)
 // Date: 08/10/2019
 // Version: 1.09
-// 2026: Bluetooth (HM-10 BLE) control, BLE status telemetry, non-blocking delayed start,
+// 2026: Bluetooth (HM-10 BLE) control, status telemetry over BLE and Wi-Fi, non-blocking delayed start,
 //       600 mm rail limit, 80/16 pan reduction, J5CS speed change no longer changes the state
 // Project page : http://jjrobots.com/cameraslider
 // License: Open Software GPL License v2
@@ -167,7 +167,7 @@ void loop()
   
   MsgRead();          // Wi-Fi and Bluetooth messages
   countdownUpdate();  // Delayed start: starts the slider when the countdown ends
-  BLESendStatus();    // Status line to the APP
+  sendStatus();       // Status line to the APP (Bluetooth and Wi-Fi)
 
   if (speedUpdate)    // J5CS: change speed in real time
   {

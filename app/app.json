@@ -8,7 +8,10 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.cameraslider.ble"
+      "bundleIdentifier": "com.cameraslider.ble",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "The app sends commands to your camera slider over its Wi-Fi network."
+      }
     },
     "android": {
       "adaptiveIcon": {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PermissionsAndroid, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BleManager, Device, State, Subscription } from 'react-native-ble-plx';
+import { SliderLink } from './link';
 import {
   base64ToText,
   HM10_CHARACTERISTIC,
@@ -28,8 +29,6 @@ export interface FoundDevice {
   likelySlider: boolean; // advertises the HM-10 UART service (FFE0)
 }
 
-export type ConnectionState = 'disconnected' | 'connecting' | 'connected';
-
 async function requestAndroidPermissions(): Promise<boolean> {
   if (Platform.OS !== 'android') return true;
   if (Platform.Version >= 31) {
@@ -43,11 +42,12 @@ async function requestAndroidPermissions(): Promise<boolean> {
   return res === PermissionsAndroid.RESULTS.GRANTED;
 }
 
-export function useSlider() {
+// Bluetooth (HM-10) link. autoConnect: reconnect to the last used module when Bluetooth is on.
+export function useBleSlider(autoConnect: boolean) {
   const [bleState, setBleState] = useState<State>(State.Unknown);
   const [scanning, setScanning] = useState(false);
   const [devices, setDevices] = useState<FoundDevice[]>([]);
-  const [connection, setConnection] = useState<ConnectionState>('disconnected');
+  const [connection, setConnection] = useState<SliderLink['connection']>('disconnected');
   const [deviceName, setDeviceName] = useState<string | null>(null);
   const [status, setStatus] = useState<SliderStatus | null>(null);
   const [statusStale, setStatusStale] = useState(true);
@@ -62,6 +62,8 @@ export function useSlider() {
   const lastDeviceId = useRef<string | null>(null);
   const userDisconnect = useRef(false);
   const connecting = useRef(false);
+  const autoConnectRef = useRef(autoConnect);
+  autoConnectRef.current = autoConnect;
   const connectRef = useRef<(id: string) => Promise<void>>(async () => {});
 
   const clearSubs = () => {
@@ -107,7 +109,7 @@ export function useSlider() {
           );
         });
         // Reconnect automatically to the last used slider
-        if (dev.id === lastDeviceId.current && !deviceRef.current) {
+        if (autoConnectRef.current && dev.id === lastDeviceId.current && !deviceRef.current) {
           connectRef.current(dev.id);
         }
       });
@@ -219,14 +221,14 @@ export function useSlider() {
     const m = getManager();
     const sub = m.onStateChange((s) => {
       setBleState(s);
-      if (s === State.PoweredOn && lastDeviceId.current && !deviceRef.current) {
+      if (s === State.PoweredOn && autoConnectRef.current && lastDeviceId.current && !deviceRef.current) {
         startScan();
       }
     }, true);
     AsyncStorage.getItem(LAST_DEVICE_KEY)
       .then(async (id) => {
         lastDeviceId.current = id;
-        if (id && (await m.state()) === State.PoweredOn) startScan();
+        if (id && autoConnectRef.current && (await m.state()) === State.PoweredOn) startScan();
       })
       .catch(() => {});
     return () => {
@@ -245,20 +247,24 @@ export function useSlider() {
     return () => clearInterval(t);
   }, [connection]);
 
-  return {
-    bleState,
-    scanning,
-    devices,
+  const link: SliderLink = {
     connection,
     deviceName,
     status,
     statusStale,
     error,
     clearError: () => setError(null),
+    disconnect,
+    send,
+  };
+
+  return {
+    ...link,
+    bleState,
+    scanning,
+    devices,
     startScan,
     stopScan,
     connect,
-    disconnect,
-    send,
   };
 }

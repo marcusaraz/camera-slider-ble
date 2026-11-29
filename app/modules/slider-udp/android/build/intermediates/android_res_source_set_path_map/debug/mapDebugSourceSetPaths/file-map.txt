@@ -1,0 +1,9 @@
+expo.modules.sliderudp.slider-udp-pngs-0 /Volumes/SSD/BUSINESS/CLAUDE/Kamera Slider/app/modules/slider-udp/android/build/generated/res/pngs/debug
+expo.modules.sliderudp.slider-udp-updated_navigation_xml-1 /Volumes/SSD/BUSINESS/CLAUDE/Kamera Slider/app/modules/slider-udp/android/build/generated/updated_navigation_xml/debug
+expo.modules.sliderudp.slider-udp-mergeDebugResources-2 /Volumes/SSD/BUSINESS/CLAUDE/Kamera Slider/app/modules/slider-udp/android/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
+expo.modules.sliderudp.slider-udp-mergeDebugResources-3 /Volumes/SSD/BUSINESS/CLAUDE/Kamera Slider/app/modules/slider-udp/android/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
+expo.modules.sliderudp.slider-udp-debug-4 /Volumes/SSD/BUSINESS/CLAUDE/Kamera Slider/app/modules/slider-udp/android/build/intermediates/merged_res/debug/mergeDebugResources
+expo.modules.sliderudp.slider-udp-debug-5 /Volumes/SSD/BUSINESS/CLAUDE/Kamera Slider/app/modules/slider-udp/android/build/intermediates/packaged_res/debug/packageDebugResources
+expo.modules.sliderudp.slider-udp-debug-6 /Volumes/SSD/BUSINESS/CLAUDE/Kamera Slider/app/modules/slider-udp/android/src/debug/res
+expo.modules.sliderudp.slider-udp-main-7 /Volumes/SSD/BUSINESS/CLAUDE/Kamera Slider/app/modules/slider-udp/android/src/main/res
+gradleHome-0 /Users/marcusaraz/.gradle
