@@ -229,7 +229,7 @@ function Main() {
               min={-100000}
               max={100000}
               onChange={(v) => update({ objectPosition: v })}
-              hint="Başlangıç noktasından (motor ucu), nesnenin raya dik izdüşümüne olan mesafe."
+              hint="Başlangıç noktasından (motor ucu) ölçülür."
             />
           </>
         )}
