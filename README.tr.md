@@ -35,6 +35,7 @@ Arduino IDE → kart: **Arduino/Genuino Zero (Native USB Port)** ("Arduino SAMD 
 Orijinale göre değişenler:
 
 - **Bluetooth:** HM-10 için `BLESerial` (SERCOM2, D3/D4) eklendi. Wi-Fi ve BLE aynı 20 baytlık protokolü kullanır.
+- **Wi-Fi isteğe bağlı:** sadece Bluetooth kullanacaksanız `Configuration.h` içinde `WIFI_ENABLED 0` yapın. Açılışta ESP8266 kurulumu atlanır (birkaç saniye daha hızlı açılır; çalışan bir ESP8266 yoksa yaklaşık 40 sn beklemekten kurtulursunuz) ve Wi-Fi portu dinlenmez.
 - **Durum bilgisi:** slider BLE üzerinden `S,<durum>,<konum mm>,<açı 0.1°>,<geri sayım sn>,<ray mm>` satırı gönderir. Hareket sırasında 5 Hz, dururken 1 Hz.
 - **600 mm sınırı:** `ROBOT_MAX_X 600`. Uygulamadan gelen ray uzunluğu 10–600 mm arasına kırpılır. Varsayılan `SliderSize` 600 yapıldı.
 - **Pan redüksiyonu 80/16 = 5:1:** `Y_AXIS_STEPS_PER_UNIT` 32 → **44.44** adım/derece. Eski değer kamerayı olması gerekenden %28 az döndürüyordu.

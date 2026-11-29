@@ -174,8 +174,10 @@ void MsgProcessByte(uint8_t c)
 void MsgRead()
 {
   // Wi-Fi (ESP8266 transparent UDP) and Bluetooth (HM-10) use the same protocol
+#if WIFI_ENABLED
   while (Serial1.available() > 0)
     MsgProcessByte((uint8_t)Serial1.read());
+#endif
   while (BLESerial.available() > 0)
     MsgProcessByte((uint8_t)BLESerial.read());
 }

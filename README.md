@@ -31,6 +31,7 @@ In the Arduino IDE, select the board **Arduino/Genuino Zero (Native USB Port)** 
 Changes from v1.10:
 
 - **BLE control:** HM-10 on SERCOM2. Wi-Fi (UDP) and BLE use the same 20-byte commands.
+- **Optional Wi-Fi:** set `WIFI_ENABLED 0` in `Configuration.h` for Bluetooth-only use. Start-up skips the ESP8266 setup (a few seconds faster, about 40 s faster if no working ESP8266 is fitted) and the Wi-Fi port is ignored.
 - **Status telemetry:** the slider sends state, position, camera angle and countdown over BLE.
 - **600 mm travel limit** (`ROBOT_MAX_X`). The rail length coming from the app is clamped.
 - **Pan ratio corrected for 80/16 pulleys:** 44.44 steps/degree instead of 32.

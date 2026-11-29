@@ -35,7 +35,7 @@ Its wiring uses the **same Arduino pins as DEVIA**: X STEP/DIR D5/D6, Y STEP/DIR
 Differences to watch:
 
 - **Microstepping:** A4 is not wired. Set 1/16 with the RAMPS jumpers under each driver.
-- **Wi-Fi is optional:** the D1 mini needs ESP8266 AT firmware to act like the DEVIA's ESP-12. Without it, the slider still works over Bluetooth, but the Wi-Fi setup in `setup()` waits for its timeouts (about 30 s) at every power-on.
+- **Wi-Fi is optional:** the D1 mini needs ESP8266 AT firmware to act like the DEVIA's ESP-12. Without it, set `WIFI_ENABLED 0` in `Configuration.h`; otherwise the Wi-Fi setup waits for its timeouts (about 40 s) at every power-on. Bluetooth works either way.
 - **Licensing and sourcing:** the repository states no license, so ask the author before you order or share its Gerbers. The OCROBOT board may be hard to find outside China; any SAMD21 board that uses the Arduino Zero pin mapping (same PAxx pins behind D5 to D8) can work.
 - The RAMPS board is built for an Arduino Mega. Only its driver sockets and connectors are used; its "5 V" logic rail is fed with 3.3 V on that PCB.
 

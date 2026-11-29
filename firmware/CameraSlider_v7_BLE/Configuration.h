@@ -33,6 +33,12 @@
 
 #define MINIMUN_SPEED 62500 // Fo timer counter 
 
+// Wi-Fi (ESP8266) control. 1 = on (original behaviour, works with the original app over the SLIDERxx network)
+// 0 = off: the ESP8266 is not configured at start-up and its serial port is ignored. Use 0 when you control
+// the slider only over Bluetooth, or when the board has no ESP8266 with AT firmware (otherwise start-up waits
+// about 40 s for the missing module to answer).
+#define WIFI_ENABLED 1
+
 #define TELEMETRY "192.168.4.2"
 
 #define MSGMAXLEN 20  // Max message length. Message from the APP (parameters)

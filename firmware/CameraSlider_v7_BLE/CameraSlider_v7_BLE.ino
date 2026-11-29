@@ -61,7 +61,9 @@ void setup()
   delay(100);
   SerialUSB.begin(115200);   // Serial output to console
   //while (!Serial);      // Arduino Leonardo wait for Serial port to open...
+#if WIFI_ENABLED
   Serial1.begin(115200); // Wifi initialization
+#endif
 
   // Bluetooth (HM-10) UART on SERCOM2
   BLESerial.begin(BLE_BAUD);
@@ -73,7 +75,8 @@ void setup()
   //  SerialUSB.print("Button pressed at init...");
   delay(2000);
   SerialUSB.println("Camera Slider project");
-  
+
+#if WIFI_ENABLED
   // WIFI MODULE INITIALIZATION PROCESS
   SerialUSB.println("WIFI init");
   delay(200);
@@ -107,6 +110,9 @@ void setup()
   SerialUSB.println(Telemetry);
   delay(200);
   ESPsendCommand(String("AT+CIPSEND"), String('>'), 2); // Start transmission (transparent mode) 
+#else
+  SerialUSB.println("WIFI disabled (WIFI_ENABLED 0): Bluetooth only");
+#endif
 
   delay(250);
   SerialUSB.println();
